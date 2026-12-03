@@ -2,6 +2,8 @@
 
 把 QQ 群导出的聊天记录 Excel 变成一份可读的 Word 分析报告。全程本地处理，不联网。
 
+[![Release](https://img.shields.io/github/v/release/Agoni-UI/chat-summary?label=release)](https://github.com/Agoni-UI/chat-summary/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ![界面预览](界面预览.png)
 
 ## 功能
@@ -10,6 +12,10 @@
 - **六章报告**：群概况 / 消息结构 / 活跃度 / 讨论主题 / 资源分享 / 结语
 - **真实统计**：消息量、类型占比、24 小时与星期分布、发言排行、单日峰值、关键词命中、自动高频词、资源类型与体积、文件主题归类
 - **大文件不卡**：87,000+ 条消息约 8~15 秒，解析在后台线程，界面不冻结
+
+## 下载
+
+不想自己打包就直接下：[最新 Release](https://github.com/Agoni-UI/chat-summary/releases/latest) 里的 chat-summary_v1.0.0_win64.zip，解压双击 exe 即可，无需装 Python。
 
 ## 使用
 
@@ -83,3 +89,7 @@ pyinstaller --noconfirm --clean --windowed --onedir `
 ```
 
 返回码 0 即通过，结果写入输出目录的 `selftest.log`。
+
+## License
+
+[MIT](LICENSE) © 2026 Agoni-UI
