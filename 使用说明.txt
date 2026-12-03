@@ -57,3 +57,22 @@
         --exclude-module PyQt5.QtWebEngineWidgets --exclude-module PyQt5.QtWebEngineCore ^
         --exclude-module PyQt5.QtQml --exclude-module PyQt5.QtQuick ^
         --icon logo.ico ChatSummaryApp.py
+
+八、自动总结（每天定时）
+    1. 双击桌面「聊天记录总结」图标是手动模式，拖文件即用。
+    2. 自动模式命令：
+         聊天记录总结.exe --scan
+       它会读同目录的 自动总结.json，扫描配置里的文件夹，把新增/更新过的
+       聊天记录 xlsx 生成总结，写回该 Excel 所在目录（文件名加「_总结.docx」）。
+    3. 已注册计划任务「聊天记录总结-每日扫描」：每天 23:30 和每次登录各跑一次，
+       关机错过会补跑。查看/删除：
+         Get-ScheduledTask -TaskName '聊天记录总结-每日扫描'
+         Unregister-ScheduledTask -TaskName '聊天记录总结-每日扫描' -Confirm:$false
+    4. 日志：%APPDATA%\chat-summary\自动总结.log
+       状态：%APPDATA%\chat-summary\state.json（记录已处理文件的修改时间）
+    5. 改监听目录：编辑 exe 同目录的 自动总结.json 里的「监听目录」数组。
+    6. 只处理带「聊天记录」工作表的导出文件；普通表格会跳过，不会生成空报告。
+    7. 单个文件立即生成：聊天记录总结.exe --auto "群聊.xlsx"
+
+    说明：QQ 本身只保存数据库，不会自动导出 xlsx。要实现「每天自动总结」，
+    需要导出工具把当天的记录导出到监听目录；文件一落地，计划任务就会接手处理。

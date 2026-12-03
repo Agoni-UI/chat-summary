@@ -50,7 +50,7 @@ from PyQt5.QtWidgets import (
 import chat_core
 
 APP_TITLE = "聊天记录总结"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 EXCEL_SUFFIXES = (".xlsx", ".xlsm")
 
 STYLE = """
@@ -463,15 +463,46 @@ def run_selftest(src, out):
 
 
 def main():
+    # 兼容「拖到 exe 图标」和手动粘贴路径时带上引号的情况
+    argv = [a.strip().strip('"').strip("'") for a in sys.argv[1:] if a.strip()]
+    mode = argv[0].lower() if argv else ""
+
+    # 无界面模式：不创建 QApplication，方便计划任务在后台静默跑
+    if mode in ("--scan", "-scan"):
+        import auto_task
+
+        cfg = next((a for a in argv[1:] if a.lower().endswith(".json")), None)
+        try:
+            done, failed, skipped = auto_task.scan(cfg, force="--force" in argv)
+        except Exception:
+            auto_task.log_line(
+                auto_task.load_config(cfg)["日志"],
+                "扫描异常：\n" + traceback.format_exc(),
+            )
+            return 1
+        return 0 if not failed else 1
+
+    if mode in ("--auto", "-auto"):
+        if len(argv) < 2:
+            return 2
+        import auto_task
+
+        try:
+            auto_task.summarize_one(argv[1], argv[2] if len(argv) > 2 else None)
+            return 0
+        except Exception:
+            auto_task.log_line(
+                auto_task.load_config(None)["日志"],
+                f"单文件失败：{argv[1]}\n" + traceback.format_exc(),
+            )
+            return 1
+
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
     app = QApplication(sys.argv)
     app.setApplicationName(f"{APP_TITLE} v{APP_VERSION}")
     app.setFont(QFont("Microsoft YaHei UI", 9))
     app.setStyleSheet(STYLE)
-
-    # 兼容「拖到 exe 图标」和手动粘贴路径时带上引号的情况
-    argv = [a.strip().strip('"').strip("'") for a in sys.argv[1:] if a.strip()]
 
     try:
         if argv and argv[0].lower() in ("--selftest", "-selftest"):

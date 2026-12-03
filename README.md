@@ -93,3 +93,40 @@ pyinstaller --noconfirm --clean --windowed --onedir `
 ## License
 
 [MIT](LICENSE) © 2026 Agoni-UI
+
+## 自动总结（每日）
+
+`聊天记录总结.exe --scan` 会读取同目录的 `自动总结.json`，扫描里面配置的目录：
+
+- 发现**新增或更新过**的聊天记录 xlsx，就生成总结，写回 Excel 同目录（文件名加 `_总结.docx`）
+- 已生成过且源文件没变的跳过；源文件更新后自动覆盖重算
+- 只处理带「聊天记录」工作表的导出文件，普通表格一律跳过，不会产出空报告
+- 单文件立即出报告：`聊天记录总结.exe --auto "群聊.xlsx"`
+
+安装计划任务（每天 23:30 + 每次登录各跑一次，错过时间会自动补跑）：
+
+```powershell
+$exe = "E:\...\聊天记录总结.exe"
+$action  = New-ScheduledTaskAction -Execute $exe -Argument '--scan' -WorkingDirectory (Split-Path $exe)
+$trigger = @((New-ScheduledTaskTrigger -Daily -At 23:30), (New-ScheduledTaskTrigger -AtLogOn))
+Register-ScheduledTask -TaskName '聊天记录总结-每日扫描' -Action $action -Trigger $trigger -RunLevel Limited
+```
+
+配置示例（首次运行 `--scan` 会自动按本机目录生成）：
+
+```json
+{
+  "监听目录": [
+    "E:\\office work\\Chat\\QQ\\Tencent Files",
+    "E:\\office work\\Chat\\QQ\\Downloads",
+    "E:\\office work\\Edit\\Obsidian Vault\\考研"
+  ],
+  "包含子目录": true,
+  "输出到同目录": true,
+  "忽略更早(秒)": 30,
+  "日志": "C:\\Users\\<你>\\AppData\\Roaming\\chat-summary\\自动总结.log",
+  "状态": "C:\\Users\\<你>\\AppData\\Roaming\\chat-summary\\state.json"
+}
+```
+
+注意：QQ 本体只存数据库（`nt_db` / `nt_data`），不会自己产出 xlsx。所以“每天自动总结”的前提是**导出工具把当天的聊天记录导出到这个目录**；导出文件一落地，计划任务就会接手。
