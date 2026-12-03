@@ -1,0 +1,9 @@
+__pycache__/
+build/
+dist/
+*.spec
+release/
+*.pyc
+*.log
+聊天记录总结.exe
+.DS_Store

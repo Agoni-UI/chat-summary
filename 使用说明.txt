@@ -1,0 +1,59 @@
+聊天记录总结 v1.0 —— 使用说明
+=====================================
+
+一、这是什么
+    读取 QQ 群聊天记录导出工具生成的 Excel，统计后生成一份六章 Word 报告。
+    全程本地处理，不联网、不上传任何数据。
+
+二、怎么用
+    1. 双击「聊天记录总结.exe」
+    2. 把聊天记录 xlsx 拖进虚线框（或点「选择」挑文件）
+    3. 群名称默认取文件名，可改；输出路径默认在 Excel 同目录，文件名加「_总结.docx」
+    4. 点「开始生成」，进度条走完后自动打开报告
+
+    也可以直接把 xlsx 拖到 exe 图标上，程序会带着文件启动。
+    支持一次处理任意大小的导出文件（8 万行实测约 8~15 秒）。
+
+三、对 Excel 的要求
+    导出文件中应包含以下工作表（缺哪个就跳过对应章节，不会报错）：
+        聊天记录   ：序号 / 时间 / 发送者 / 发送者QQ号 / 消息类型 / 消息内容 / 是否撤回 / 资源数量
+        统计信息   ：统计项目 / 数值
+        发送者统计 ：排名 / 发送者 / QQ号 / UID / 消息数量 / 占比(%)
+        资源列表   ：序号 / 时间 / 发送者 / 发送者QQ号 / 资源类型 / 文件名 / 大小(字节) / URL
+
+四、报告包含什么
+    一、群概况    消息总数、时间跨度、发言人数、日均消息、资源总数与体积、峰值日
+    二、消息结构  消息类型占比、24 小时分布、星期分布
+    三、活跃度    发言排行榜（默认 Top 20）、单日消息量 Top 10
+    四、讨论主题  领域关键词命中统计 + 自动高频词
+    五、资源分享  资源类型分布、文件主题归类、资源分享者排行
+    六、结语      数据解读与统计口径说明
+
+    统计口径：时间统一按 UTC+8 换算；关键词为字符串命中次数，不是语义分类。
+
+五、文件说明
+    聊天记录总结.exe      主程序（必须和 _internal 文件夹放在同一目录）
+    _internal\            运行库，不可删除、不可单独移动
+    ChatSummaryApp.py     图形界面源码
+    chat_core.py          统计与 Word 生成核心（改词表、改章节都改这里）
+    打包.bat              重新打包脚本（需 D:\software\python）
+    界面预览.png          界面截图
+
+六、常见问题
+    1. 报「Failed to execute script」：看同目录或用户目录下的 聊天记录总结_错误.log
+    2. 命令行传路径带空格时务必加引号：
+       聊天记录总结.exe "D:\我的 文件\群聊.xlsx"
+    3. 想换统计主题（不限于考研群）：改 chat_core.py 顶部的 DOMAIN_KEYWORDS，
+       再双击「打包.bat」重新生成 exe
+    4. 想接进「一键启停」：在该工具里新增启动项，指向 聊天记录总结.exe 即可，
+       不需要改动两边代码
+
+七、重新打包命令
+    pyinstaller --noconfirm --clean --windowed --onedir ^
+        --name 聊天记录总结 ^
+        --collect-submodules openpyxl --collect-submodules docx --collect-data docx ^
+        --hidden-import lxml._elementpath --hidden-import lxml.etree ^
+        --exclude-module tkinter --exclude-module PIL ^
+        --exclude-module PyQt5.QtWebEngineWidgets --exclude-module PyQt5.QtWebEngineCore ^
+        --exclude-module PyQt5.QtQml --exclude-module PyQt5.QtQuick ^
+        --icon logo.ico ChatSummaryApp.py
